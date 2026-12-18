@@ -1,12 +1,38 @@
 # agent-tooling
 
-Agent skills packaged as [Docker Sandboxes](https://docs.docker.com/sandboxes/) kits.
-Each skill is published as its own small, versioned image, so every environment can
-pin exactly the skills it needs.
+## What this is
+
+The source of the agent skills used in our [Docker Sandboxes](https://docs.docker.com/sandboxes/).
+Each skill lives in its own folder and is published as its own small, versioned kit
+image:
 
 ```
 skills/<name>/SKILL.md   →   docker.io/cicauxd/skill-<name>:<version>
 ```
+
+## What it's for
+
+Environments in [agent-environments](https://github.com/gpatrikdev/agent-environments)
+list the skill kits they want, at exact versions. When a sandbox starts, Docker adds
+those skills to the agent. This repo is where the skills are kept, reviewed, versioned
+and published.
+
+## Why we need it
+
+Docker Sandboxes can also add skills with `sbx skills add`, but that puts them in one
+shared store on each computer:
+
+- **Global:** every sandbox on the machine sees every skill. We want each environment
+  to get only its own set.
+- **Not pinned:** `sbx skills update` changes all sandboxes at once. We want an
+  environment to change only when its file changes.
+- **Per machine:** each teammate would have to repeat the same commands. A published
+  kit gives everyone the same skills.
+- **Writable:** a sandbox in read-write mode can change skills for all the others.
+  Skills baked into an image can't be changed by the agent.
+
+Packaging every skill as its own kit fixes all four, and keeping the pieces as small
+as possible lets each environment mix exactly the skills it needs.
 
 ## Skills
 
