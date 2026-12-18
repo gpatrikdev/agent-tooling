@@ -1,0 +1,81 @@
+name: publish-set
+
+# Publishes one kit set when a tag like `set/matt-pocock/v1.0.0` is pushed.
+# Result: docker.io/cicauxd/skillset-matt-pocock:1.0.0, signed by sign-kit.yml.
+#
+# The set descriptor is sets/<name>/<name>.yaml. Every skill kit it lists must
+# already be published. The build pulls them, checks they fit together and records
+# each one's digest in the published set.
+#
+# (publish-skill.yml's `*/v*` filter doesn't match these tags: `*` stops at `/`.)
+
+on:
+  push:
+    tags: ["set/*/v*"]
+
+env:
+  IMAGE_NAMESPACE: docker.io/cicauxd
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.tag.outputs.image }}
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse tag
+        id: tag
+        run: |
+          set -euo pipefail
+          REST="${GITHUB_REF_NAME#set/}"     # matt-pocock/v1.0.0
+          NAME="${REST%%/v*}"
+          VERSION="${REST##*/v}"
+          DESCRIPTOR="sets/$NAME/$NAME.yaml"
+          [[ -f "$DESCRIPTOR" ]] || { echo "no set at $DESCRIPTOR" >&2; exit 1; }
+          # The tag and the descriptor's version field must agree.
+          FILE_VERSION="$(sed -n 's/^version: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' "$DESCRIPTOR")"
+          [[ "$FILE_VERSION" == "$VERSION" ]] || {
+            echo "tag says $VERSION but $DESCRIPTOR says version: $FILE_VERSION" >&2; exit 1; }
+          {
+            echo "descriptor=$DESCRIPTOR"
+            echo "context=sets/$NAME"
+            echo "version=$VERSION"
+            echo "image=$IMAGE_NAMESPACE/skillset-$NAME"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        id: push
+        run: |
+          set -euo pipefail
+          docker buildx build "${{ steps.tag.outputs.context }}" \
+            -f "${{ steps.tag.outputs.descriptor }}" \
+            --platform linux/amd64,linux/arm64 \
+            -t "${{ steps.tag.outputs.image }}:${{ steps.tag.outputs.version }}" \
+            --metadata-file /tmp/build-metadata.json \
+            --push
+          DIGEST="$(jq -r '."containerimage.digest"' /tmp/build-metadata.json)"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "Published ${{ steps.tag.outputs.image }}:${{ steps.tag.outputs.version }}@$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
+  sign:
+    needs: publish
+    permissions:
+      contents: read
+      id-token: write
+    uses: gpatrikdev/agent-tooling/.github/workflows/sign-kit.yml@main
+    with:
+      image: ${{ needs.publish.outputs.image }}
+      digest: ${{ needs.publish.outputs.digest }}
+    secrets: inherit

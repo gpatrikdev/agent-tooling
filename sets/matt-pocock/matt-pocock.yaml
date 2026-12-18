@@ -1,0 +1,44 @@
+# syntax=docker/sandbox-kit:3
+#
+# matt-pocock — all 27 skills from skills/ as one mixin-only kit set.
+#
+# Environments add this one image instead of listing every skill kit. The build
+# records the exact digest of each skill kit below, so a published set never changes
+# even if a skill tag is pushed again.
+#
+# To change the set: bump the skill versions you want here, bump `version`, then
+# push the tag set/matt-pocock/v<version> (see README → Kit sets).
+schemaVersion: "3"
+kind: set
+displayName: Matt Pocock skills
+description: The 27 skills from mattpocock/skills, each as its own skill kit.
+version: "1.0.0"
+
+kits:
+  - ref: docker.io/cicauxd/skill-ask-matt:1.0.0
+  - ref: docker.io/cicauxd/skill-code-review:1.0.0
+  - ref: docker.io/cicauxd/skill-codebase-design:1.0.0
+  - ref: docker.io/cicauxd/skill-diagnosing-bugs:1.0.0
+  - ref: docker.io/cicauxd/skill-domain-modeling:1.0.0
+  - ref: docker.io/cicauxd/skill-grill-me:1.0.0
+  - ref: docker.io/cicauxd/skill-grill-with-docs:1.0.0
+  - ref: docker.io/cicauxd/skill-grilling:1.0.0
+  - ref: docker.io/cicauxd/skill-handoff:1.0.0
+  - ref: docker.io/cicauxd/skill-implement-spec:1.0.0
+  - ref: docker.io/cicauxd/skill-implement:1.0.0
+  - ref: docker.io/cicauxd/skill-improve-codebase-architecture:1.0.0
+  - ref: docker.io/cicauxd/skill-pr:1.0.0
+  - ref: docker.io/cicauxd/skill-prototype:1.0.0
+  - ref: docker.io/cicauxd/skill-research:1.0.0
+  - ref: docker.io/cicauxd/skill-retro:1.0.0
+  - ref: docker.io/cicauxd/skill-setup-matt-pocock-skills:1.0.0
+  - ref: docker.io/cicauxd/skill-tdd:1.0.0
+  - ref: docker.io/cicauxd/skill-teach:1.0.0
+  - ref: docker.io/cicauxd/skill-to-questionnaire:1.0.0
+  - ref: docker.io/cicauxd/skill-to-spec:1.0.0
+  - ref: docker.io/cicauxd/skill-to-tickets:1.0.0
+  - ref: docker.io/cicauxd/skill-triage:1.0.0
+  - ref: docker.io/cicauxd/skill-wait-what:1.0.0
+  - ref: docker.io/cicauxd/skill-wayfinder:1.0.0
+  - ref: docker.io/cicauxd/skill-wizard:1.0.0
+  - ref: docker.io/cicauxd/skill-writing-for-agents:1.0.0
