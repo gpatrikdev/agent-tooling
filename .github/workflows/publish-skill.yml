@@ -29,6 +29,15 @@ jobs:
           echo "skill=$SKILL" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate skill
+        run: |
+          pip install pyyaml
+          python3 scripts/validate-skills.py "skills/${{ steps.tag.outputs.skill }}"
+
       - name: Generate kit
         id: kit
         run: |

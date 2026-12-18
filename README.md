@@ -37,9 +37,16 @@ as possible lets each environment mix exactly the skills it needs.
 ## Skills
 
 The 27 skills listed on [aihero.dev/skills](https://www.aihero.dev/skills), copied
-unchanged from [mattpocock/skills](https://github.com/mattpocock/skills) at commit
+from [mattpocock/skills](https://github.com/mattpocock/skills) at commit
 [`61703f8`](https://github.com/mattpocock/skills/tree/61703f8f71d668e40369940cc95e0d758d02e67b/skills)
 (2026-12-17). They are © Matt Pocock and MIT-licensed; see [`skills/LICENSE`](skills/LICENSE).
+
+**Local changes from upstream** (re-apply them when updating):
+
+- `skills/pr/SKILL.md`: the nested `metadata.credits` map is flattened into
+  `credits-skill`, `credits-author`, `credits-organisation` and `credits-url`, because
+  the Agent Skills spec only allows string values in `metadata`. Wording and behavior
+  are unchanged.
 
 | Group | Skills |
 |---|---|
@@ -52,6 +59,25 @@ unchanged from [mattpocock/skills](https://github.com/mattpocock/skills) at comm
 
 Many of these skills call each other (for example `implement-spec` uses `tdd`,
 `code-review` and `to-tickets`), so they work best installed together.
+
+## Validation
+
+`scripts/validate-skills.py` checks every skill against the
+[Agent Skills specification](https://agentskills.io/specification): required `name`
+and `description`, name rules (lowercase, hyphens, matches the folder), field
+lengths, and string-only `metadata`. It runs on every push and pull request that
+touches `skills/` (`.github/workflows/validate-skills.yml`), and again before a skill
+is published.
+
+Two fields outside the spec are accepted because several agents understand them and
+the rest ignore them:
+
+| Field | Meaning | Understood by |
+|---|---|---|
+| `disable-model-invocation: true` | Run only when the user invokes the skill | Claude Code, Pi (Codex reads the same setting from `agents/openai.yaml`) |
+| `argument-hint` | Hint text for the slash command | Claude Code |
+
+Run it locally with `pip install pyyaml && python3 scripts/validate-skills.py`.
 
 ## How publishing works
 

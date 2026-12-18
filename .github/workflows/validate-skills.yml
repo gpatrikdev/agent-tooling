@@ -1,0 +1,22 @@
+name: validate-skills
+
+# Checks every skill against the Agent Skills specification on each push and
+# pull request that touches skills or the scripts. See scripts/validate-skills.py.
+
+on:
+  push:
+    branches: [main]
+    paths: ["skills/**", "scripts/**", ".github/workflows/validate-skills.yml"]
+  pull_request:
+    paths: ["skills/**", "scripts/**", ".github/workflows/validate-skills.yml"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python3 scripts/validate-skills.py
