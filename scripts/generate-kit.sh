@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# generate-kit.sh — turn one skill folder into a Docker Sandboxes kit build context.
+# generate-kit.sh: turn one skill folder into a Docker Sandboxes kit build context.
 #
 # Usage: scripts/generate-kit.sh <skill> <version> [out-dir]
 #
