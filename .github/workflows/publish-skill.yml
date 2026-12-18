@@ -1,7 +1,8 @@
 name: publish-skill
 
 # Publishes one skill as a Docker Sandboxes kit when a tag like
-# `tdd/v1.0.0` is pushed. Result: docker.io/cicauxd/skill-tdd:1.0.0
+# `tdd/v1.0.0` is pushed. Result: docker.io/cicauxd/skill-tdd:1.0.0, signed by
+# sign-kit.yml.
 #
 # Needs in the repo settings (Settings → Secrets and variables → Actions):
 #   - variable DOCKERHUB_USERNAME
@@ -14,9 +15,15 @@ on:
 env:
   IMAGE_NAMESPACE: docker.io/cicauxd
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.push.outputs.image }}
+      digest: ${{ steps.push.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
 
@@ -55,10 +62,28 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push
+        id: push
         run: |
           set -euo pipefail
+          IMAGE="$IMAGE_NAMESPACE/skill-${{ steps.tag.outputs.skill }}"
           docker buildx build "${{ steps.kit.outputs.context }}" \
             -f "${{ steps.kit.outputs.descriptor }}" \
             --platform linux/amd64,linux/arm64 \
-            -t "$IMAGE_NAMESPACE/skill-${{ steps.tag.outputs.skill }}:${{ steps.tag.outputs.version }}" \
+            -t "$IMAGE:${{ steps.tag.outputs.version }}" \
+            --metadata-file /tmp/build-metadata.json \
             --push
+          DIGEST="$(jq -r '."containerimage.digest"' /tmp/build-metadata.json)"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "Published $IMAGE:${{ steps.tag.outputs.version }}@$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
+  sign:
+    needs: publish
+    permissions:
+      contents: read
+      id-token: write
+    uses: gpatrikdev/agent-tooling/.github/workflows/sign-kit.yml@main
+    with:
+      image: ${{ needs.publish.outputs.image }}
+      digest: ${{ needs.publish.outputs.digest }}
+    secrets: inherit

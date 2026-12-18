@@ -7,8 +7,12 @@ Each skill lives in its own folder and is published as its own small, versioned 
 image:
 
 ```
-skills/<name>/SKILL.md   →   docker.io/cicauxd/skill-<name>:<version>
+skills/<name>/SKILL.md          →   docker.io/cicauxd/skill-<name>:<version>
+sets/<set>/<set>.yaml           →   docker.io/cicauxd/skillset-<set>:<version>
 ```
+
+A **set** bundles skill kits into one image, so an environment adds one reference
+instead of listing every skill. Every published kit and set is signed.
 
 ## What it's for
 
@@ -85,9 +89,10 @@ A folder under `skills/` only needs a `SKILL.md` (plus any files it references).
 Pushing a tag `<skill>/v<version>` runs `.github/workflows/publish-skill.yml`, which:
 
 1. runs `scripts/generate-kit.sh` to wrap the skill in a kit descriptor
-   (a `kind: mixin` with one `agent-skill@1` capability), and
+   (a `kind: mixin` with one `agent-skill@1` capability),
 2. builds it for `linux/amd64` and `linux/arm64` and pushes
-   `docker.io/cicauxd/skill-<skill>:<version>`.
+   `docker.io/cicauxd/skill-<skill>:<version>`, then
+3. signs the pushed digest (see [Signing](#signing)).
 
 If a skill needs more than that (network access, other capabilities), add a
 `skills/<name>/kit.yaml`; the generator uses it instead of the template.
@@ -123,6 +128,56 @@ sbx run --name skill-test --skills=off --kit ./build/tdd claude
 
 `sbx` builds a local kit directory when it creates the sandbox. If it refuses
 local kits, check the `kit.allowLocalKits` setting.
+
+## Kit sets
+
+A set is a `kind: set` descriptor in `sets/<set>/<set>.yaml` that lists published
+skill kits. Building it pulls those kits, checks that they fit together and merges
+them into one mixin image. The published set records the exact digest of every skill
+kit, so it doesn't change even if a skill tag is pushed again.
+
+| Set | Contents | Image |
+|---|---|---|
+| [`matt-pocock`](sets/matt-pocock/matt-pocock.yaml) | all 27 skills | `docker.io/cicauxd/skillset-matt-pocock` |
+
+### Release a set
+
+Publish the skill versions it lists first, then:
+
+1. edit `sets/<set>/<set>.yaml`: change the skill versions you want and bump
+   `version`;
+2. tag and push; the tag must match `version`:
+
+```console
+git tag set/matt-pocock/v1.0.0
+git push origin set/matt-pocock/v1.0.0
+```
+
+`.github/workflows/publish-set.yml` builds the set for `linux/amd64` and
+`linux/arm64`, pushes `docker.io/cicauxd/skillset-<set>:<version>` and prints the
+digest in the run summary. Environments pin that digest.
+
+## Signing
+
+Every kit and set is signed after it is published, by
+`.github/workflows/sign-kit.yml` running `sbx kit sign` with a keyless Sigstore
+signature. The publish workflows always call it from `main`, so every image has the
+same signer:
+
+| | |
+|---|---|
+| Identity | `https://github.com/gpatrikdev/agent-tooling/.github/workflows/sign-kit.yml@refs/heads/main` |
+| Issuer | `https://token.actions.githubusercontent.com` |
+
+Check an image before using it:
+
+```console
+sbx kit verify docker.io/cicauxd/skillset-matt-pocock:1.0.0 \
+  --certificate-identity https://github.com/gpatrikdev/agent-tooling/.github/workflows/sign-kit.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Changes to `sign-kit.yml` take effect only once they are on `main`.
 
 ## Updating from upstream
 
