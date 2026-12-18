@@ -1,15 +1,29 @@
 # agent-tooling
 
-Agent skills, published as signed kit images for
+Agent skills, published as signed images for
 [agent-environments](https://github.com/gpatrikdev/agent-environments).
 
 ```mermaid
 flowchart LR
-    S["skills/tdd"] --> K["skill-tdd"]
-    K --> SET["skillset-matt-pocock"]
-    D["sets/matt-pocock"] --> SET
-    SET --> E["agent-environments"]
+    subgraph repo["This repo"]
+        S1["skills/tdd"]
+        S2["skills/pr"]
+        SD["sets/matt-pocock"]
+    end
+
+    subgraph SET["skillset-matt-pocock:1.0.0"]
+        K1["skill-tdd:1.0.0"]
+        K2["skill-pr:1.0.0"]
+    end
+
+    S1 -- "tag tdd/v1.0.0" --> K1
+    S2 -- "tag pr/v1.0.0" --> K2
+    SD -- "tag set/matt-pocock/v1.0.0" --> SET
+    SET -- "pinned in base/sbxenv.yaml" --> E["agent-environments"]
 ```
+
+Release each skill first: its tag publishes it as its own image. The set tag then bundles
+those skill images into one set image, which agent-environments pins.
 
 ## Skills
 
