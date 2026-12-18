@@ -52,7 +52,7 @@ into `credits-*` fields.
 ## Release
 
 ```console
-git tag tdd/v1.0.0 && git push origin tdd/v1.0.0                       # a skill
+git tag tdd/v1.0.0 && git push origin tdd/v1.0.0                           # a skill
 git tag set/matt-pocock/v1.0.0 && git push origin set/matt-pocock/v1.0.0   # a set
 ```
 
