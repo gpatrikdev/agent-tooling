@@ -9,6 +9,8 @@ flowchart LR
         S1["skills/tdd"]
         S2["skills/pr"]
         SD["sets/matt-pocock"]
+        S3["skills/react"]
+        WD["sets/web"]
     end
 
     subgraph SET["skillset-matt-pocock:1.0.0"]
@@ -16,14 +18,27 @@ flowchart LR
         K2["skill-pr:1.0.0"]
     end
 
+    subgraph WEB["skillset-web:1.0.0"]
+        K3["skill-react:1.0.0"]
+    end
+
     S1 -- "tag tdd/v1.0.0" --> K1
     S2 -- "tag pr/v1.0.0" --> K2
     SD -- "tag set/matt-pocock/v1.0.0" --> SET
+    S3 -. "tag react/v1.0.0" .-> K3
+    WD -. "tag set/web/v1.0.0" .-> WEB
     SET -- "pinned in base/sbxenv.yaml" --> E["agent-environments"]
+    WEB -. "pinned in web/sbxenv.yaml" .-> E
+
+    classDef example fill:none,stroke:#999,stroke-dasharray:4 4,color:#999
+    class S3,WD,K3 example
+    style WEB fill:none,stroke:#999,stroke-dasharray:4 4,color:#999
 ```
 
 Release each skill first: its tag publishes it as its own image. The set tag then bundles
 those skill images into one set image, which agent-environments pins.
+
+Dashed: an example of what can be added.
 
 ## Skills
 
