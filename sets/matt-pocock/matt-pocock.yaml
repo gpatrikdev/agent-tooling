@@ -1,6 +1,6 @@
 # syntax=docker/sandbox-kit:3
 #
-# matt-pocock: all 27 skills from skills/ as one mixin-only kit set.
+# matt-pocock: the 27 Matt Pocock skills from skills/ as one mixin-only kit set.
 #
 # Environments add this one image instead of listing every skill kit. The build
 # records the exact digest of each skill kit below, so a published set never changes

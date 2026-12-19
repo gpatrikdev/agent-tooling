@@ -1,17 +1,20 @@
-name: publish-set
+name: publish-kit
 
-# Publishes one kit set when a tag like `set/matt-pocock/v1.0.0` is pushed.
-# Result: docker.io/cicauxd/skillset-matt-pocock:1.0.0, signed by sign-kit.yml.
+# Publishes a kit or a set from its descriptor, signed by sign-kit.yml:
 #
-# The set descriptor is sets/<name>/<name>.yaml. Every skill kit it lists must
-# already be published. The build pulls them, checks they fit together and records
-# each one's digest in the published set.
+#   tag kit/agent-browser/v0.45.1  ->  kits/agent-browser/agent-browser.yaml
+#                                  ->  docker.io/cicauxd/kit-agent-browser:0.45.1
+#   tag set/web/v1.0.0             ->  sets/web/web.yaml
+#                                  ->  docker.io/cicauxd/skillset-web:1.0.0
+#
+# The tag's version must match the descriptor's `version`. A set's build pulls the
+# kits it lists, so publish those first; the published set records their digests.
 #
 # (publish-skill.yml's `*/v*` filter doesn't match these tags: `*` stops at `/`.)
 
 on:
   push:
-    tags: ["set/*/v*"]
+    tags: ["set/*/v*", "kit/*/v*"]
 
 env:
   IMAGE_NAMESPACE: docker.io/cicauxd
@@ -32,21 +35,30 @@ jobs:
         id: tag
         run: |
           set -euo pipefail
-          REST="${GITHUB_REF_NAME#set/}"     # matt-pocock/v1.0.0
+          KIND="${GITHUB_REF_NAME%%/*}"      # set or kit
+          REST="${GITHUB_REF_NAME#*/}"       # web/v1.0.0
           NAME="${REST%%/v*}"
           VERSION="${REST##*/v}"
-          DESCRIPTOR="sets/$NAME/$NAME.yaml"
-          [[ -f "$DESCRIPTOR" ]] || { echo "no set at $DESCRIPTOR" >&2; exit 1; }
+          case "$KIND" in
+            set) DIR=sets; PREFIX=skillset- ;;
+            kit) DIR=kits; PREFIX=kit- ;;
+            *) echo "unknown tag kind: $KIND" >&2; exit 1 ;;
+          esac
+          DESCRIPTOR="$DIR/$NAME/$NAME.yaml"
+          [[ -f "$DESCRIPTOR" ]] || { echo "no $KIND at $DESCRIPTOR" >&2; exit 1; }
           # The tag and the descriptor's version field must agree.
           FILE_VERSION="$(sed -n 's/^version: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' "$DESCRIPTOR")"
           [[ "$FILE_VERSION" == "$VERSION" ]] || {
             echo "tag says $VERSION but $DESCRIPTOR says version: $FILE_VERSION" >&2; exit 1; }
           {
             echo "descriptor=$DESCRIPTOR"
-            echo "context=sets/$NAME"
+            echo "context=$DIR/$NAME"
             echo "version=$VERSION"
-            echo "image=$IMAGE_NAMESPACE/skillset-$NAME"
+            echo "image=$IMAGE_NAMESPACE/$PREFIX$NAME"
           } >> "$GITHUB_OUTPUT"
+
+      # Kits with build steps run them for arm64 too, under emulation.
+      - uses: docker/setup-qemu-action@v3
 
       - uses: docker/setup-buildx-action@v3
 
