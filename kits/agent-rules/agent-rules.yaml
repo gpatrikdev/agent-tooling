@@ -1,0 +1,23 @@
+# syntax=docker/sandbox-kit:3
+#
+# agent-rules: our rules for every agent in our sandboxes.
+#
+# The text in AGENTS.md is added to whichever instructions file the sandbox's agent
+# reads (CLAUDE.md for Claude Code, AGENTS.md for Codex and others), because this
+# mixin's agent-context has no `filename`.
+#
+# To change a rule: edit AGENTS.md, bump the two versions below, then tag
+# kit/agent-rules/v<version>.
+schemaVersion: "3"
+displayName: Agent rules
+description: Our rules for every sandbox agent, added to its instructions file.
+version: "1.0.0"
+
+kind: mixin
+
+provides: ["agent-rules@1.0.0"]
+
+capabilities:
+  - type: com.docker.sandbox/agent-context@1
+    config:
+      contentFile: ./AGENTS.md
