@@ -60,8 +60,10 @@ Mermaid diagrams. It needs the `web` set.
 
 ## Kits
 
-`kits/agent-browser`: Vercel's [agent-browser](https://github.com/vercel-labs/agent-browser)
-CLI, using the Chromium from Docker's Playwright kit.
+- `kits/agent-rules`: our rules for every sandbox agent, in
+  [`AGENTS.md`](kits/agent-rules/AGENTS.md). agent-environments adds it in `base`.
+- `kits/agent-browser`: Vercel's [agent-browser](https://github.com/vercel-labs/agent-browser)
+  CLI, using the Chromium from Docker's Playwright kit.
 
 ## Release
 
