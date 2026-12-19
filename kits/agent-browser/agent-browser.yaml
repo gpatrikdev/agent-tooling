@@ -1,0 +1,33 @@
+# syntax=docker/sandbox-kit:3
+#
+# agent-browser: Vercel's browser automation CLI for agents
+# (https://github.com/vercel-labs/agent-browser, Apache-2.0).
+#
+# This kit adds the CLI only. The browser comes from Docker's Playwright kit
+# (docker.io/sbx/playwright), which installs Chromium under /opt/ms-playwright and
+# the system libraries it needs when the sandbox is created. That is why this kit
+# requires `playwright`: without it there is no browser to drive.
+#
+# The `agent-browser` on PATH is a small wrapper that points the CLI at that
+# Chromium and adds the flags Chromium needs in a container. The CLI's own skills
+# (`agent-browser skills get core`, `derive-client`, ...) ship with it and always
+# match the installed version.
+#
+# To update: change AGENT_BROWSER_VERSION in agent-browser.dockerfile and the two
+# version fields below, then tag kit/agent-browser/v<version>.
+schemaVersion: "3"
+displayName: agent-browser
+description: Vercel's agent-browser CLI, using the Chromium from Docker's Playwright kit.
+version: "0.45.1"
+
+kind: mixin
+
+provides: ["agent-browser@0.45.1"]
+requires: ["playwright"]
+
+dockerfile: ./agent-browser.dockerfile
+
+capabilities:
+  - type: com.docker.sandbox/agent-context@1
+    config:
+      contentFile: ./agent-browser-context.md

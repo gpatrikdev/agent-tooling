@@ -1,7 +1,7 @@
 name: sign-kit
 
 # Signs one published kit image with a keyless Sigstore signature (`sbx kit sign`).
-# Called by publish-skill.yml and publish-set.yml; not run on its own.
+# Called by publish-skill.yml and publish-kit.yml; not run on its own.
 #
 # Why a separate workflow: a keyless signature records the workflow that signed it.
 # The publish workflows run on tags, so signing there would give every release a

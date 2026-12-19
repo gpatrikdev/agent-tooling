@@ -1,0 +1,20 @@
+# syntax=docker/sandbox-kit:3
+#
+# web: tools for mapping and testing web apps, as one mixin-only kit set.
+#
+# - Docker's Playwright kit: Chromium, its system libraries, Node and Playwright.
+# - agent-browser (kits/agent-browser): the browser CLI, using that Chromium.
+# - map-web-app (skills/map-web-app): the workflow for mapping a site and its API.
+#
+# The build records each kit's digest, so a published set never changes.
+# To change it: bump versions here and `version`, then tag set/web/v<version>.
+schemaVersion: "3"
+kind: set
+displayName: Web tools
+description: Headless Chromium, agent-browser and the map-web-app skill.
+version: "1.0.0"
+
+kits:
+  - ref: docker.io/sbx/playwright:1.65.1-0
+  - ref: docker.io/cicauxd/kit-agent-browser:0.45.1
+  - ref: docker.io/cicauxd/skill-map-web-app:1.0.0
