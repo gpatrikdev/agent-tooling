@@ -22,8 +22,7 @@ flowchart LR
 
     subgraph WEB["skillset-web:1.0.0"]
         K4["skill-map-web-app:1.0.0"]
-        K5["kit-agent-browser:0.45.1"]
-        PW["sbx/playwright (from Docker)"]
+        K5["kit-agent-browser:0.45.1-1"]
         K3["skill-react:1.0.0"]
     end
 
@@ -31,11 +30,12 @@ flowchart LR
     S2 -- "tag pr/v1.0.0" --> K2
     SD -- "tag set/matt-pocock/v1.0.0" --> SET
     S4 -- "tag map-web-app/v1.0.0" --> K4
-    KB -- "tag kit/agent-browser/v0.45.1" --> K5
+    KB -- "tag kit/agent-browser/v0.45.1-1" --> K5
     WD -- "tag set/web/v1.0.0" --> WEB
     S3 -. "tag react/v1.0.0" .-> K3
     SET -- "pinned in base/sbxenv.yaml" --> E["agent-environments"]
     WEB -- "pinned in web/sbxenv.yaml" --> E
+    PW["sbx/playwright (from Docker)"] -- "pinned next to the web set" --> E
 
     classDef example fill:none,stroke:#999,stroke-dasharray:4 4,color:#999
     class S3,K3 example
@@ -56,7 +56,7 @@ One local change to keep when updating: `skills/pr/SKILL.md` flattens `metadata.
 into `credits-*` fields.
 
 Plus one of ours, `map-web-app`: maps a web app's pages, features and API into docs and
-Mermaid diagrams. It needs the `web` set.
+Mermaid diagrams. It needs the `web` set and Docker's Playwright kit.
 
 ## Kits
 
