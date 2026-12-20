@@ -2,19 +2,22 @@
 #
 # web: tools for mapping and testing web apps, as one mixin-only kit set.
 #
-# - Docker's Playwright kit: Chromium, its system libraries, Node and Playwright.
-# - agent-browser (kits/agent-browser): the browser CLI, using that Chromium.
+# - agent-browser (kits/agent-browser): the browser CLI.
 # - map-web-app (skills/map-web-app): the workflow for mapping a site and its API.
+#
+# Both need Docker's Playwright kit for Chromium, but it can't be in this set: a set
+# must provide everything its kits require when it is published, and Playwright
+# requires apt and bash from the agent's workload. agent-environments
+# web/sbxenv.yaml lists docker.io/sbx/playwright next to this set instead.
 #
 # The build records each kit's digest, so a published set never changes.
 # To change it: bump versions here and `version`, then tag set/web/v<version>.
 schemaVersion: "3"
 kind: set
 displayName: Web tools
-description: Headless Chromium, agent-browser and the map-web-app skill.
+description: agent-browser and the map-web-app skill. Add Docker's Playwright kit next to it.
 version: "1.0.0"
 
 kits:
-  - ref: docker.io/sbx/playwright:1.65.1-0
-  - ref: docker.io/cicauxd/kit-agent-browser:0.45.1
+  - ref: docker.io/cicauxd/kit-agent-browser:0.45.1-1
   - ref: docker.io/cicauxd/skill-map-web-app:1.0.0
